@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Internship Tracker</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        form { border: 1px solid #ccc; padding: 20px; width: 300px; margin-bottom: 20px; }
+        input { width: 90%; margin-bottom: 10px; padding: 5px; }
+        button { padding: 8px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <h2>Add Internship Details</h2>
+    <form id="addForm">
+        <input type="text" id="studentId" placeholder="Student ID" required><br>
+        <input type="text" id="name" placeholder="Name" required><br>
+        <input type="text" id="company" placeholder="Company (e.g., Infosys)" required><br>
+        <input type="text" id="duration" placeholder="Duration (e.g., 6 months)" required><br>
+        <input type="text" id="status" placeholder="Status (e.g., Ongoing)" required><br>
+        <button type="submit">Submit</button>
+    </form>
+
+    <h2>Update Internship Status</h2>
+    <form id="updateForm">
+        <label>Mark as Completed:</label><br><br>
+        <input type="text" id="updateId" placeholder="Enter Student ID" required><br>
+        <button type="submit">Mark Completed</button>
+    </form>
+
+    <h2>View Infosys Interns</h2>
+    <button id="get-infosys">Show Infosys Interns</button>
+
+    <script>
+        // --- Add Internship (POST) ---
+        document.getElementById("addForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const data = {
+                studentId: document.getElementById("studentId").value,
+                name: document.getElementById("name").value,
+                company: document.getElementById("company").value,
+                duration: document.getElementById("duration").value,
+                status: document.getElementById("status").value
+            };
+
+            await fetch("/add-internship", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+            alert("Data Saved!");
+        });
+
+        // --- Update Status (PUT) ---
+        document.getElementById("updateForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const data = { studentId: document.getElementById("updateId").value };
+
+            await fetch("/update-status", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+            alert("Updated to Completed!");
+        });
+
+        // --- Get Infosys Interns (GET) ---
+        document.getElementById("get-infosys").addEventListener("click", async () => {
+            const res = await fetch("/infosys-interns");
+            const data = await res.json();
+            
+            console.log("Infosys Interns:", data);
+            alert("Check Console for List!");
+        });
+    </script>
+</body>
+</html>

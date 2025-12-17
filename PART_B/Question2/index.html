@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Exam Fee Manager</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        form { border: 1px solid #ccc; padding: 20px; width: 300px; }
+        input { width: 90%; margin-bottom: 10px; padding: 5px; }
+        button { padding: 10px; cursor: pointer; }
+        #delete-btn { background-color: #ffcccc; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <h2>Student Registration</h2>
+    <form id="studentForm">
+        <input type="text" id="name" placeholder="Student Name" required><br>
+        <input type="text" id="usn" placeholder="USN" required><br>
+        <input type="number" id="sem" placeholder="Semester" required><br>
+        <input type="number" id="fee" placeholder="Exam Fee (Enter 0 if unpaid)" required><br>
+        <button type="submit">Register Student</button>
+    </form>
+
+    <h2>Admin Actions</h2>
+    <button id="delete-btn">Delete Students with Zero Fee</button>
+
+    <script>
+        // --- Register Student ---
+        document.getElementById("studentForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                name: document.getElementById("name").value,
+                usn: document.getElementById("usn").value,
+                sem: document.getElementById("sem").value,
+                fee: document.getElementById("fee").value
+            };
+
+            const res = await fetch("/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+
+            if(res.ok) alert("Student Registered!");
+        });
+
+        // --- Delete Unpaid Students ---
+        document.getElementById("delete-btn").addEventListener("click", async () => {
+            
+            const res = await fetch("/delete-unpaid", {
+                method: "DELETE" // Using DELETE method
+            });
+
+            const response = await res.json();
+            alert(response.message);
+        });
+    </script>
+</body>
+</html>

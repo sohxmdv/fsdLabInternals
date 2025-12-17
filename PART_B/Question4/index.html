@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hospital Manager</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        form { border: 1px solid #ccc; padding: 20px; width: 300px; margin-bottom: 20px; }
+        input { width: 90%; margin-bottom: 10px; padding: 5px; }
+        button { padding: 8px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <h2>Add Hospital Details</h2>
+    <form id="addForm">
+        <input type="text" id="hospitalId" placeholder="Hospital ID" required><br>
+        <input type="text" id="name" placeholder="Hospital Name" required><br>
+        <input type="text" id="location" placeholder="Location" required><br>
+        <input type="number" id="totalBeds" placeholder="Total Beds" required><br>
+        <input type="number" id="occupiedBeds" placeholder="Occupied Beds" required><br>
+        <button type="submit">Add Hospital</button>
+    </form>
+
+    <h2>Admit Patient</h2>
+    <form id="admitForm">
+        <input type="text" id="admitId" placeholder="Enter Hospital ID" required><br>
+        <button type="submit">Admit Patient (+1 Occupied)</button>
+    </form>
+
+    <h2>Emergency Check</h2>
+    <button id="check-btn">Show Hospitals with < 10 Beds Available</button>
+
+    <script>
+        // --- Add Hospital (POST) ---
+        document.getElementById("addForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const data = {
+                hospitalId: document.getElementById("hospitalId").value,
+                name: document.getElementById("name").value,
+                location: document.getElementById("location").value,
+                totalBeds: document.getElementById("totalBeds").value,
+                occupiedBeds: document.getElementById("occupiedBeds").value
+            };
+
+            await fetch("/add-hospital", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+            alert("Hospital Added!");
+        });
+
+        // --- Admit Patient (POST) ---
+        document.getElementById("admitForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const data = { hospitalId: document.getElementById("admitId").value };
+
+            await fetch("/admit-patient", {
+                method: "POST", // Requirement asked for POST route to admit
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+            alert("Patient Admitted!");
+        });
+
+        // --- Check Low Beds (GET) ---
+        document.getElementById("check-btn").addEventListener("click", async () => {
+            const res = await fetch("/check-availability");
+            const data = await res.json();
+            
+            console.log("Critical Hospitals:", data);
+            alert("Check Console for List!");
+        });
+    </script>
+</body>
+</html>

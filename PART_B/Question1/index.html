@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Complaint Management System</title>
+    <style>
+        /* CSS for simple styling */
+        body { 
+            font-family: sans-serif; 
+            padding: 20px; 
+        }
+        form { 
+            margin-bottom: 20px; 
+            padding: 15px; 
+            border: 1px solid #ccc; 
+            width: 300px; 
+        }
+        input, select { 
+            width: 90%; 
+            margin-bottom: 10px; 
+            padding: 5px; 
+        }
+        button { 
+            padding: 8px 15px; 
+            cursor: pointer; 
+            background-color: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>1. Submit Complaint</h2>
+    <form id="submitForm">
+        <input type="text" id="complaintId" placeholder="Complaint ID (e.g., C101)" required><br>
+        <input type="text" id="userName" placeholder="User Name" required><br>
+        <input type="text" id="issue" placeholder="Issue Description" required><br>
+        <button type="submit">Submit Complaint</button>
+    </form>
+
+    <h2>2. Update Status</h2>
+    <form id="updateForm">
+        <input type="text" id="updateId" placeholder="Complaint ID to Update" required><br>
+        
+        <select id="newStatus">
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+        </select><br>
+        
+        <button type="submit">Update Status</button>
+    </form>
+    
+    <h2>3. View Pending Complaints</h2>
+    <button id="show-pending">Show Pending Complaints</button>
+
+
+    <script>
+        // --- 1. POST Request (Submit Data) ---
+        document.getElementById("submitForm").addEventListener("submit", async (e) => {
+            e.preventDefault(); // Stop page from reloading
+
+            // Gather data from inputs
+            const data = {
+                complaintId: document.getElementById("complaintId").value,
+                userName: document.getElementById("userName").value,
+                issue: document.getElementById("issue").value
+            };
+
+            // Send data to Server
+            const res = await fetch("/submit-complaint", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+
+            if(res.ok) alert("Complaint Submitted!");
+            else alert("Error submitting complaint");
+        });
+        
+        // --- 2. PUT Request (Update Data) ---
+        document.getElementById("updateForm").addEventListener("submit", async (e) => {
+            e.preventDefault(); // Stop page from reloading
+
+            const data = {
+                complaintId: document.getElementById("updateId").value,
+                newStatus: document.getElementById("newStatus").value
+            };
+
+            // Send update to Server
+            const res = await fetch("/update-status", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+            
+            if(res.ok) alert(`Status updated to ${data.newStatus}!`);
+            else alert("Error updating status (Check ID)");
+        });
+        
+        // --- 3. GET Request (Fetch Data) ---
+        document.getElementById("show-pending").addEventListener("click", async () => {
+            
+            // Fetch data from Server
+            const res = await fetch("/pending-complaints");
+            
+            if(res.ok) {
+                const complaints = await res.json();
+                console.log("Pending Complaints:", complaints);
+                alert("Check Console for Pending List (Press F12 -> Console)");
+            } else {
+                alert("Error fetching data");
+            }
+        });
+    </script>
+
+</body>
+</html>
